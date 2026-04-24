@@ -1,0 +1,81 @@
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "OwnerPanel"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 200)
+frame.Position = UDim2.new(0.5, -125, 0.5, -100)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Parent = gui
+
+local function makeButton(text, yPos)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, -20, 0, 40)
+	btn.Position = UDim2.new(0, 10, 0, yPos)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Parent = frame
+	return btn
+end
+
+local logsBtn = makeButton("Bring Logs", 10)
+local chestBtn = makeButton("Spawn Chest", 60)
+local gunBtn = makeButton("Spawn Admin Gun", 110)
+local bazookaBtn = makeButton("Spawn Bazooka", 160)
+
+-- Toggle GUI
+UIS.InputBegan:Connect(function(input, gpe)
+	if gpe then return end
+	if input.KeyCode == Enum.KeyCode.P then
+		gui.Enabled = not gui.Enabled
+	end
+end)
+
+-- FUNCTIONS
+local function getRoot()
+	local char = player.Character
+	if not char then return end
+	return char:FindFirstChild("HumanoidRootPart")
+end
+
+local function bringLogs()
+	local root = getRoot()
+	if not root then return end
+
+	for _, obj in pairs(workspace:GetDescendants()) do
+		if obj.Name == "Log" and obj:IsA("BasePart") then
+			obj.CFrame = root.CFrame + Vector3.new(0,5,0)
+		end
+	end
+end
+
+local function spawnItem(name)
+	local root = getRoot()
+	if not root then return end
+
+	local item = game.ReplicatedStorage:FindFirstChild(name)
+	if item then
+		local clone = item:Clone()
+		clone.Parent = workspace
+		clone:PivotTo(root.CFrame * CFrame.new(0,3,0))
+	end
+end
+
+-- BUTTONS
+logsBtn.MouseButton1Click:Connect(bringLogs)
+chestBtn.MouseButton1Click:Connect(function()
+	spawnItem("Chest")
+end)
+
+gunBtn.MouseButton1Click:Connect(function()
+	spawnItem("AdminGun")
+end)
+
+bazookaBtn.MouseButton1Click:Connect(function()
+	spawnItem("Bazooka")
+end)
